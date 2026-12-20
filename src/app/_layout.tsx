@@ -1,18 +1,36 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from "expo-router";
+import { ExpensesProvider } from "@/shared/provider";
+import { STYLES } from "@/styles";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <ExpensesProvider>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          headerStyle: {
+            backgroundColor: STYLES.APPCOLOR,
+          },
+          headerTitleStyle: {
+            color: STYLES.WHITE,
+            fontSize: 30,
+            fontWeight: "bold",
+          },
+          headerTitleAlign: "center",
+        }}
+      >
+        <Stack.Screen name="(tabs)" />
+
+        <Stack.Screen
+          name="moreInfo"
+          options={{
+            headerShown: true,
+            title: "Πληροφορίες",
+            headerBackButtonDisplayMode: "minimal",
+            headerTransparent: false,
+          }}
+        />
+      </Stack>
+    </ExpensesProvider>
   );
 }
