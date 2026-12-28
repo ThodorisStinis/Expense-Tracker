@@ -1,9 +1,9 @@
-import { View, Text, TextInput, Pressable, Alert } from "react-native";
+import { View, Text, TextInput, Pressable } from "react-native";
 import { useExpenses } from "@/shared/provider";
 import { STYLES } from "@/styles";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Calendar } from "react-native-calendars";
-import { useState } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { ScrollView } from "react-native";
 import {
   bottomContainer,
@@ -16,7 +16,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import * as Crypto from "expo-crypto";
 import { CATEGORYICONS } from "@/shared/icons";
 import { router } from "expo-router/build/global-state/router.js";
-import { AlertForSettingAmount, AddExpeneseAlert } from "@/shared/alerts";
+import {
+  AlertForSettingAmount,
+  AddExpeneseAlert,
+  ZeroFee,
+} from "@/shared/alerts";
+import { useFocusEffect } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function AddNewExpenses() {
   const {
@@ -25,6 +31,7 @@ export default function AddNewExpenses() {
     userDescription,
     setUserDescription,
     setRECENTEXPENSES,
+    RECENTEXPENSES,
     budget,
   } = useExpenses();
 
@@ -33,34 +40,73 @@ export default function AddNewExpenses() {
   const [categoryStyle, setCategoryStyle] = useState<string>("");
 
   // Calendar
+  const currentDate = new Date().toLocaleDateString("el-GR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-  const [currentDate, setCurrentDate] = useState(
-    new Date().toLocaleDateString("sv-SE"),
-  );
+  const [selectedDate, setSelectedDate] = useState("");
+  const date = selectedDate ? new Date(selectedDate + "T00:00:00") : new Date();
+  const formatedDate = date.toLocaleDateString("el-GR");
+  const monthAndYear = date.toLocaleDateString("el-GR", {
+    month: "long",
+    year: "numeric",
+  });
 
   const [category, setCategory] = useState("others");
 
+  // Save data with AsyncStorage
+  useEffect(() => {
+    const expenses = JSON.stringify(RECENTEXPENSES);
+    const money = JSON.stringify(budget);
+
+    const saveData = async () => {
+      await AsyncStorage.setItem("expenses", expenses);
+      await AsyncStorage.setItem("money", money);
+    };
+
+    saveData();
+  }, [RECENTEXPENSES]);
+
+  // Reset the tab to its initial state when switching tabs
+  useFocusEffect(
+    useCallback(() => {
+      return () => ClearAreas();
+    }, []),
+  );
+
+  function ClearAreas() {
+    setFee(0);
+    setUserDescription("");
+    setJustStyle("");
+    setCategoryStyle("");
+    setSelectedDate(new Date().toLocaleDateString("sv-SE"));
+  }
+
   function NewExpense() {
-    if (!budget) {
-      router.push("/(tabs)/profile");
-      AddExpeneseAlert();
+    if (fee > 0) {
+      if (!budget) {
+        router.push("/(tabs)/profile");
+        AddExpeneseAlert();
+      } else {
+        const newExpense = {
+          id: Crypto.randomUUID(),
+          fee: Number(fee),
+          description: userDescription,
+          category: category,
+          date: !selectedDate
+            ? new Date().toLocaleDateString("el-GR")
+            : formatedDate,
+          month: monthAndYear,
+        };
+
+        setRECENTEXPENSES((prev) => [...prev, newExpense]);
+      }
+
+      ClearAreas();
     } else {
-      const newExpense = {
-        id: Crypto.randomUUID(),
-        fee: Number(fee),
-        description: userDescription,
-        category: category,
-        date: currentDate,
-      };
-
-      setRECENTEXPENSES((prev) => [...prev, newExpense]);
-
-      // Only resets important areas
-      setFee(0);
-      setUserDescription("");
-      setJustStyle("");
-      setCategoryStyle("");
-      setCurrentDate(new Date().toLocaleDateString("sv-SE"));
+      ZeroFee();
     }
   }
 
@@ -96,14 +142,15 @@ export default function AddNewExpenses() {
               {CATEGORYICONS.map((category) => (
                 <Pressable
                   key={category.name}
-                  style={[
+                  style={({ pressed }) => [
                     categories.separateChoice,
                     {
                       borderColor:
                         categoryStyle === category.name
                           ? STYLES.BLACK
                           : STYLES.SUMCONTAINER,
-                      opacity: categoryStyle === category.name ? 0.4 : 1,
+                      opacity: categoryStyle === category.name ? 0.5 : 1,
+                      transform: [{ scale: pressed ? 0.95 : 1 }],
                     },
                   ]}
                   onPress={() => {
@@ -169,11 +216,13 @@ export default function AddNewExpenses() {
                   </View>
                   <View>
                     <Text style={bottomContainer.calendarButtonText}>
-                      {new Date(currentDate).toLocaleDateString("el-GR", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}
+                      {selectedDate
+                        ? new Date(selectedDate).toLocaleDateString("el-GR", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })
+                        : currentDate}
                     </Text>
                   </View>
                 </View>
@@ -190,7 +239,8 @@ export default function AddNewExpenses() {
                     borderRadius: 13,
                   }}
                   onDayPress={(day) => {
-                    setCurrentDate(day.dateString);
+                    setSelectedDate(day.dateString);
+
                     setOpenCalendar(false);
                   }}
                 />
@@ -205,9 +255,7 @@ export default function AddNewExpenses() {
                   transform: [{ scale: pressed ? 0.95 : 1 }],
                 },
               ]}
-              onPress={() => {
-                NewExpense();
-              }}
+              onPress={() => NewExpense()}
             >
               <Text style={submitExpenseButton.text}>Προσθήκη Εξόδου</Text>
             </Pressable>

@@ -3,7 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useExpenses } from "@/shared/provider";
 import { styleMoreInfo, styles } from "@/styles/moreInformation";
-import { STYLES } from "@/styles";
+import { HR } from "@/styles";
 import { CATEGORYICONS } from "@/shared/icons";
 
 export default function ModidyComments() {
@@ -37,12 +37,12 @@ export default function ModidyComments() {
                   </View>
                   <Text style={styleMoreInfo.fee}>Ποσό: - {item.fee}€</Text>
                   <View
-                    style={{
-                      height: 1,
-                      backgroundColor: STYLES.LIGHTGREY,
-                      width: "100%",
-                      marginTop: 25,
-                    }}
+                    style={[
+                      HR.HR,
+                      {
+                        marginTop: 25,
+                      },
+                    ]}
                   />
                   <Text style={styleMoreInfo.persentage}>
                     {item.persentage}

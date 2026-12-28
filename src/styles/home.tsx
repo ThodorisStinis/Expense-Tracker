@@ -8,16 +8,11 @@ export const dateView = StyleSheet.create({
     borderColor: STYLES.LIGHTGREY,
     padding: 10,
     marginBottom: 5,
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
   },
-
   text: {
     fontFamily: STYLES.FONTFAMILY,
     fontSize: 23,
     fontWeight: "bold",
-    flexShrink: 1,
     textAlign: "center",
   },
 });

@@ -3,7 +3,36 @@ import AntDesign from "@expo/vector-icons/AntDesign";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Feather from "@expo/vector-icons/Feather";
 import Entypo from "@expo/vector-icons/Entypo";
-import { ADDNEWSTYLES } from "@/styles";
+import { ADDNEWSTYLES, STYLES } from "@/styles";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+
+export function useStaticCategory() {
+  const STATICSICONS = [
+    {
+      id: "1",
+      name: "Σύνολο",
+      background: "#EBDEF8",
+      image: (
+        <Ionicons name="wallet-outline" size={32} color={STYLES.APPCOLOR} />
+      ),
+    },
+    {
+      id: "2",
+      name: "Ημ. Μέσος Όρος",
+      background: "#E2EEFC",
+      image: <Entypo name="bar-graph" size={32} color={STYLES.BLUE} />,
+    },
+    {
+      id: "3",
+      name: "Μέγιστη Ημέρα",
+      background: "#FCF4DE",
+      image: <FontAwesome name="calendar" size={32} color={STYLES.BLACK} />,
+      date: "mera",
+    },
+  ];
+
+  return STATICSICONS;
+}
 
 export const CATEGORYICONS = [
   {

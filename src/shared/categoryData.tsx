@@ -27,3 +27,8 @@ export const listOfExpenses: Categories = [
   { id: 5, expense: "Υγεία", label: "health", amount: 1, color: "yellow" },
   { id: 6, expense: "Άλλα", label: "others", amount: 1, color: "red" },
 ];
+
+export const chooseCategory: Categories = [
+  ...listOfExpenses,
+  { id: 7, expense: "Όλα", label: "all", amount: 1, color: "brown" },
+];

@@ -4,11 +4,11 @@ import {
   Pressable,
   useWindowDimensions,
   FlatList,
+  Alert,
 } from "react-native";
-import AntDesign from "@expo/vector-icons/AntDesign";
 import { PieChart } from "react-native-gifted-charts";
-import { useEffect, useState } from "react";
-import { listOfExpenses } from "@/shared/data";
+import { useEffect } from "react";
+import { listOfExpenses } from "@/shared/categoryData";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   dateView,
@@ -22,12 +22,28 @@ import { useExpenses } from "@/shared/provider";
 import { CATEGORYICONS } from "@/shared/icons";
 import { useFee } from "@/shared/fee";
 import { router } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export function ShowRecentTransactions({ LIST }: any) {
-  const { setShowCom } = useExpenses();
+  const { setShowCom, setRECENTEXPENSES } = useExpenses();
+
+  // Modify all the expenses
+  function LongPressed(item: string) {
+    Alert.alert("Διαγραφή", "Θέλεις να διαγράψεις αυτό το έξοδο;", [
+      {
+        text: "Διαγραφή",
+        onPress: () =>
+          setRECENTEXPENSES((prev) =>
+            prev.filter((expense) => expense.id !== item),
+          ),
+      },
+      { text: "Ακύρωση" },
+    ]);
+  }
+
   return (
     <FlatList
-      data={LIST.toReversed()}
+      data={LIST ? LIST.toReversed() : LIST}
       keyExtractor={(item) => item.id}
       scrollEnabled={true}
       renderItem={({ item }) => (
@@ -47,6 +63,7 @@ export function ShowRecentTransactions({ LIST }: any) {
               item.fee && setShowCom([item]);
             }
           }}
+          onLongPress={() => LongPressed(item.id)}
         >
           <View style={{ flexDirection: "row", marginRight: "6%" }}>
             {
@@ -56,7 +73,7 @@ export function ShowRecentTransactions({ LIST }: any) {
           </View>
           <View style={createdExpense.info}>
             <Text style={createdExpense.texts}>
-              {item.category?.charAt(0).toUpperCase() + item.category!.slice(1)}
+              {item.category?.charAt(0).toUpperCase() + item.category?.slice(1)}
             </Text>
             <Text style={createdExpense.dateInfo}>{item.date}</Text>
           </View>
@@ -76,12 +93,7 @@ export function ShowRecentTransactions({ LIST }: any) {
 }
 
 export function ShowDate() {
-  const [month, setMonth] = useState(0);
-  const { setFee, setBudget, setRECENTEXPENSES } = useExpenses();
-
   const date = new Date();
-  date.setDate(1);
-  date.setMonth(date.getMonth() + month);
 
   const formattedDate = date.toLocaleDateString("el-GR", {
     month: "long",
@@ -90,37 +102,25 @@ export function ShowDate() {
 
   return (
     <View style={dateView.container}>
-      <Pressable onPress={() => setMonth((prev) => prev - 1)}>
-        <AntDesign name="left" size={20} color={STYLES.BLACK} />
-      </Pressable>
-
       <Text style={dateView.text}>{formattedDate}</Text>
-
-      <Pressable
-        onPress={() => {
-          setMonth((prev) => prev + 1);
-          setBudget(0);
-          setRECENTEXPENSES([]);
-        }}
-      >
-        <AntDesign name="right" size={20} color={STYLES.BLACK} />
-      </Pressable>
     </View>
   );
 }
 
 export default function HomePage() {
   const { width } = useWindowDimensions();
-  const { budget, rest, setRest, RECENTEXPENSES } = useExpenses();
+  const {
+    budget,
+    setBudget,
+    rest,
+    setRest,
+    RECENTEXPENSES,
+    setRECENTEXPENSES,
+  } = useExpenses();
 
   // Track Fee
   const FEE = useFee();
   const SUMFEE = `${FEE.find((item) => item.name === "all")?.fee}`;
-
-  // Calculate REST
-  useEffect(() => {
-    setRest(budget - Number(SUMFEE));
-  }, [SUMFEE]);
 
   // Calculate bar percentage
   const percentage =
@@ -134,6 +134,29 @@ export default function HomePage() {
     text: item.expense,
     color: item.color,
   }));
+
+  // Calculate REST
+  useEffect(() => {
+    setRest(budget - Number(SUMFEE));
+  }, [SUMFEE]);
+
+  // Load data with AsyncStorage
+  useEffect(() => {
+    const loadData = async () => {
+      const expenses = await AsyncStorage.getItem("expenses");
+      const money = await AsyncStorage.getItem("money");
+
+      if (expenses !== null && money !== null) {
+        const expList = JSON.parse(expenses);
+        const budget = JSON.parse(money);
+
+        setRECENTEXPENSES(expList);
+        setBudget(budget);
+      }
+    };
+
+    loadData();
+  }, []);
 
   return (
     <SafeAreaView edges={["left", "right"]} style={{ flex: 1 }}>

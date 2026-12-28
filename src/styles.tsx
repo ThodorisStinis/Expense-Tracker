@@ -37,3 +37,13 @@ export const buttonsBackGrounds = StyleSheet.create({
     padding: 20,
   },
 });
+
+export const HR = StyleSheet.create({
+  HR: {
+    height: 1,
+    width: "80%",
+    backgroundColor: STYLES.LIGHTGREY,
+    alignSelf: "center",
+    marginVertical: 5,
+  },
+});

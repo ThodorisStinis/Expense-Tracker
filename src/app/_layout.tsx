@@ -30,6 +30,15 @@ export default function RootLayout() {
             headerTransparent: false,
           }}
         />
+        <Stack.Screen
+          name="history"
+          options={{
+            headerShown: true,
+            title: "Ιστορικό",
+            headerBackButtonDisplayMode: "minimal",
+            headerTransparent: false,
+          }}
+        />
       </Stack>
     </ExpensesProvider>
   );

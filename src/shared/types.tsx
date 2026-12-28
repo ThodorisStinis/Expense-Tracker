@@ -11,7 +11,7 @@ export type AMOUNT = {
   fee: number;
   category: string;
   date: string;
-  dataDate: string;
+  month?: string;
   persentage?: number;
   description?: string;
 };
